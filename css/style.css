@@ -208,3 +208,7 @@ select { font: inherit; color: var(--text); background: var(--bg); border: 1.5px
 @media (prefers-reduced-motion: reduce) {
   .screen, .my-answers li { animation: none; }
 }
+
+/* "Hard" tag on the category chip, and the low-stock warning in settings */
+.hard-tag { display: inline-block; margin-left: .5em; padding: 0 .45em; border-radius: 999px; background: var(--t5); color: #1b0f1f; font-size: .78em; font-weight: 700; letter-spacing: .02em; vertical-align: 1px; }
+.stock-warning { color: var(--t4); border-left: 3px solid var(--t4); padding: .3em .6em; margin-top: .4em; word-break: break-word; }

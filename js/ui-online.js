@@ -218,6 +218,16 @@
     else if (st.rounds <= n) note += 'Each round comes from a different category.';
     else note += 'With ' + n + ' categories, some come up more than once — never back to back, and never with the same prompt.';
     $('settings-note').textContent = note;
+
+    // warn when chosen categories are close to running out of prompts the group hasn't played
+    var left = state.stock || {};
+    var low = st.categories.filter(function (c) { return left[c] != null && left[c] < state.lowStock; });
+    $('stock-warning').hidden = !low.length;
+    if (low.length) {
+      $('stock-warning').textContent = 'Running low on new prompts: ' +
+        low.map(function (c) { return c + ' (' + left[c] + ' unplayed)'; }).join(', ') +
+        '. Played prompts will come round again until more are added.';
+    }
     $('settings-who').textContent = isHost ? '' : '(chosen by the host)';
   }
 
@@ -272,7 +282,7 @@
     if (fresh) {
       turn = { key: shownKey, mine: r.mine || [], over: false, pending: 0 };
       $('turn-round').textContent = roundLabel();
-      $('turn-category').textContent = r.category;
+      setCategory('turn-category', r);
       $('turn-player').textContent = state.me.name;
       $('turn-prompt').textContent = r.text;
       $('answer-input').value = '';
@@ -392,11 +402,18 @@
       : '';
   }
 
+  /** Category chip, plus a "Hard" tag for short or obscure prompts (as in the local game). */
+  function setCategory(id, round) {
+    var chip = $(id);
+    chip.textContent = round.category;
+    if (round.hard) chip.appendChild(el('span', { class: 'hard-tag', text: 'Hard', title: 'A short or obscure list' }));
+  }
+
   // ---------- results ----------
   function renderReveal(fresh) {
     var r = state.round, res = r.results;
     $('reveal-round').textContent = roundLabel();
-    $('reveal-category').textContent = r.category;
+    setCategory('reveal-category', r);
     $('reveal-prompt').textContent = r.text;
 
     var blocked = {};
