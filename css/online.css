@@ -31,3 +31,9 @@ body.is-host .guest-only { display: none !important; }
 .challenge-list .btn[aria-pressed="true"] { outline: 2px solid var(--text); }
 .entries .challenge[disabled] { opacity: .5; cursor: default; }
 .challenge-list .vote { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+/* live word counts during a round */
+.live-counts { list-style: none; padding: 0; margin: -6px 0 14px; display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.live-counts li { display: flex; align-items: center; gap: 6px; padding: 3px 4px 3px 12px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); font-size: 14px; font-weight: 700; }
+.live-counts li.me { border-color: var(--accent); }
+.live-counts li.done .who::after { content: ' ✓'; color: var(--t2); }
+.live-counts .n { min-width: 26px; text-align: center; border-radius: 999px; background: var(--surface-2); padding: 1px 7px; font-variant-numeric: tabular-nums; }

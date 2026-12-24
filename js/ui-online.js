@@ -294,6 +294,7 @@
       timer = setInterval(tick, 100);
       tick();
     }
+    showCounts({ g: state.room.gameNo, i: r.idx, c: r.counts || {} });
     if (iAmDone || turn.over) {
       $('answer-input').disabled = true;
       $('done-early').hidden = true;
@@ -366,6 +367,7 @@
     return S.submit(text).then(function (res) {
       if (!turn || turn.key !== key) return;
       if (res.mine) { turn.mine = res.mine; renderMine(); }
+      if (res.counts && state && state.round) showCounts({ g: state.room.gameNo, i: state.round.idx, c: res.counts });
       if (res.status === 'valid') flash('', '');
       else if (res.status === 'repeat') flash('Already got ' + res.name, 'repeat');
       else if (res.status === 'invalid') flash('“' + text + '” — invalid', 'invalid');
@@ -402,6 +404,28 @@
       : '';
   }
 
+  /** Live count of correct words per player (counts only: the server never sends others' words mid-round). */
+  var countsShown = { key: '', c: {} };
+  function showCounts(live) {
+    if (!state || !state.round || !live) return;
+    var key = live.g + ':' + live.i;
+    if (key !== state.room.gameNo + ':' + state.round.idx) return; // an old round's counts
+    var c = live.c || {};
+    // never go backwards because of a stale message
+    if (countsShown.key === key) Object.keys(countsShown.c).forEach(function (id) { if ((c[id] || 0) < countsShown.c[id]) c[id] = countsShown.c[id]; });
+    countsShown = { key: key, c: c };
+    var ul = $('live-counts');
+    clear(ul);
+    var done = state.round.doneIds || [];
+    state.players.forEach(function (p) {
+      var n = c[p.id] || 0;
+      ul.appendChild(el('li', { class: (p.id === state.me.id ? 'me' : '') + (done.indexOf(p.id) !== -1 ? ' done' : ''), title: p.name + ': ' + n + ' correct' }, [
+        el('span', { class: 'who', text: p.id === state.me.id ? 'You' : p.name }),
+        el('span', { class: 'n', text: String(n) })
+      ]));
+    });
+  }
+
   /** Category chip, plus a "Hard" tag for short or obscure prompts (as in the local game). */
   function setCategory(id, round) {
     var chip = $(id);
@@ -423,8 +447,9 @@
     clear(wrap);
     res.players.forEach(function (pr) {
       var list = el('ul', { class: 'entries' });
-      if (!pr.entries.length) list.appendChild(el('li', { class: 'empty', text: 'No answers' }));
-      pr.entries.forEach(function (e) { list.appendChild(entryRow(e, blocked)); });
+      var mine = pr.playerId === state.me.id;
+      if (!pr.entries.length) list.appendChild(el('li', { class: 'empty', text: mine ? 'No answers' : 'No points this round' }));
+      pr.entries.forEach(function (e) { list.appendChild(entryRow(e, blocked, mine)); });
       wrap.appendChild(el('article', { class: 'player-card' }, [
         el('header', {}, [el('span', { class: 'name', text: name(pr.playerId) }), el('span', { class: 'pts', text: '+' + pr.total })]),
         list
@@ -459,12 +484,12 @@
     }
   }
 
-  function entryRow(e, blocked) {
+  function entryRow(e, blocked, mine) {
     var label = el('span', { class: 'label' });
     if (e.status === 'valid') {
       label.appendChild(document.createTextNode(e.name));
       var notes = [];
-      if (e.text.toLowerCase() !== e.name.toLowerCase()) notes.push((e.typo ? 'read from “' : 'typed “') + e.text + '”');
+      if (e.text && e.text.toLowerCase() !== e.name.toLowerCase()) notes.push((e.typo ? 'read from “' : 'typed “') + e.text + '”');
       if (e.sharedBy > 1) notes.push('split ' + e.sharedBy + ' ways');
       if (e.custom) notes.push('added by your group');
       if (notes.length) label.appendChild(el('span', { class: 'note', text: notes.join(' · ') }));
@@ -477,6 +502,10 @@
     }
     var why = e.status === 'ambiguous' ? 'too close to call: ' + (e.candidates || []).join(' or ') : 'not on the list';
     label.appendChild(el('span', { class: 'note', text: why }));
+    if (!mine) { // only reaches other players when its owner has challenged it
+      label.lastChild.textContent = why + ' — put to a vote';
+      return el('li', { class: 'bad' }, [label]);
+    }
     var taken = blocked[e.text.toLowerCase()];
     return el('li', { class: 'bad' }, [
       label,
@@ -736,7 +765,11 @@
       $('screen-loading').querySelector('p').textContent = errText(e);
       return;
     }
-    S.onChange = function () { refresh(); };
+    // A room change with the same rev is only a live word count: show it without asking the server.
+    S.onChange = function (row) {
+      if (row && state && row.rev === state.room.rev && row.live_counts) showCounts(row.live_counts);
+      else refresh();
+    };
     S.onConnection = function (ok) { $('net-banner').hidden = ok; };
     wire();
     startHeartbeat();

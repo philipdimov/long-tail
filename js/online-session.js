@@ -146,8 +146,8 @@
     if (this.channel) this.sb.removeChannel(this.channel);
     this.roomId = roomId;
     this.channel = this.sb.channel('room-' + roomId)
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: 'id=eq.' + roomId }, function () {
-        if (self.onChange) self.onChange();
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rooms', filter: 'id=eq.' + roomId }, function (payload) {
+        if (self.onChange) self.onChange(payload && payload.new);
       })
       .subscribe(function (status) {
         self.live = status === 'SUBSCRIBED';
