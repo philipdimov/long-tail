@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Long Tail — the party game of rare answers</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/online.css">
+</head>
+<body>
+  <main id="app">
+    <p id="net-banner" class="net-banner" role="status" hidden>Reconnecting…</p>
+
+    <!-- Loading -->
+    <section id="screen-loading" class="screen active">
+      <div class="handoff"><p class="muted">Connecting…</p></div>
+    </section>
+
+    <!-- Password -->
+    <section id="screen-gate" class="screen" aria-labelledby="gate-title">
+      <header class="brand">
+        <svg class="logo" viewBox="0 0 120 48" aria-hidden="true">
+          <path d="M4 6 C 14 6, 18 38, 40 40 S 90 43, 116 43" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="8" cy="9" r="4" class="t1"/><circle cx="22" cy="28" r="4" class="t2"/>
+          <circle cx="44" cy="39.5" r="4" class="t3"/><circle cx="74" cy="42" r="4" class="t4"/><circle cx="108" cy="43" r="5" class="t5"/>
+        </svg>
+        <h1 id="gate-title">Long Tail</h1>
+        <p class="tagline">Everyone knows the obvious answers. Points live in the tail.</p>
+      </header>
+      <form id="gate-form" class="card setup-card" autocomplete="off">
+        <h2>Enter the password</h2>
+        <p class="muted small-text">Ask whoever invited you.</p>
+        <input id="gate-password" type="password" class="text-like" aria-label="Game password" autocomplete="current-password" required>
+        <p id="gate-error" class="error" role="alert"></p>
+        <button type="submit" class="btn primary big" id="gate-go">Continue</button>
+      </form>
+    </section>
+
+    <!-- Name, create or join -->
+    <section id="screen-home" class="screen">
+      <header class="brand compact">
+        <h1 class="small-title">Long Tail</h1>
+        <p class="tagline">Play together, each on your own device.</p>
+      </header>
+      <div class="card setup-card">
+        <h2>Your name</h2>
+        <input id="home-name" type="text" maxlength="20" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
+        <div class="home-actions">
+          <div class="home-join">
+            <h2>Join a room</h2>
+            <form id="join-form" class="join-form" autocomplete="off">
+              <input id="join-code" type="text" maxlength="4" placeholder="CODE" aria-label="Room code" autocapitalize="characters" spellcheck="false">
+              <button type="submit" class="btn primary">Join</button>
+            </form>
+          </div>
+          <div class="home-or" aria-hidden="true">or</div>
+          <button type="button" id="create-room" class="btn ghost big">Create a new room</button>
+        </div>
+        <p id="home-error" class="error" role="alert"></p>
+      </div>
+      <details class="card rules">
+        <summary>How to play</summary>
+        <ul>
+          <li>One person creates a room and shares its code. Up to 8 players join, each on their own phone or laptop.</li>
+          <li>Everyone gets the same prompt at the same time. Type as many right answers as you can before the clock runs out — press Enter after each.</li>
+          <li>Rarer answers score more:
+            <span class="tier-key"><span class="tier t1">Obvious 100</span><span class="tier t2">Solid 200</span><span class="tier t3">Sharp 300</span><span class="tier t4">Deep cut 500</span><span class="tier t5">Long tail 800</span></span>
+          </li>
+          <li>Nobody sees anyone else's answers until the round ends. If two or more players give the same answer, they split its points.</li>
+          <li>Think a rejected answer is right? Challenge it. If most of the room votes yes, it counts — and it's saved for next time.</li>
+        </ul>
+      </details>
+      <footer class="setup-footer">
+        <button type="button" class="link open-saved">Saved answers</button>
+      </footer>
+    </section>
+
+    <!-- Lobby -->
+    <section id="screen-lobby" class="screen">
+      <div class="card setup-card lobby-code">
+        <p class="round-label">Room code</p>
+        <p class="room-code" id="lobby-code"></p>
+        <p class="muted small-text">Others join at this page with this code. <button type="button" class="link small-text" id="copy-link">Copy invite link</button> <span id="copy-done" class="small-text" hidden>Copied</span></p>
+      </div>
+      <div class="card setup-card">
+        <h2>Players <span class="muted small-text" id="lobby-count"></span></h2>
+        <ol id="lobby-players" class="lobby-players"></ol>
+
+        <h2 class="settings-title">Game settings <span class="muted small-text" id="settings-who"></span></h2>
+        <fieldset class="setting-cats" id="settings-box">
+          <legend>Categories <span class="muted small-text" id="cats-count"></span></legend>
+          <div id="category-list" class="category-list"></div>
+          <div class="cats-actions">
+            <button type="button" id="cats-all" class="link small-text host-only">Select all</button>
+            <span id="cats-error" class="error small-text" role="alert"></span>
+          </div>
+        </fieldset>
+        <div class="setting">
+          <label for="setting-rounds">Rounds</label>
+          <output id="setting-rounds-value" for="setting-rounds">7</output>
+          <input type="range" id="setting-rounds" min="3" max="20" step="1" value="7">
+          <span class="range-ends" aria-hidden="true"><span>3</span><span id="rounds-max-label">20</span></span>
+        </div>
+        <div class="setting">
+          <label for="setting-seconds">Time per turn</label>
+          <output id="setting-seconds-value" for="setting-seconds">30 s</output>
+          <input type="range" id="setting-seconds" min="15" max="120" step="5" value="30">
+          <span class="range-ends" aria-hidden="true"><span>15 s</span><span>2 min</span></span>
+        </div>
+        <p class="muted small-text" id="settings-note"></p>
+        <button type="button" id="reset-settings" class="link small-text host-only">Back to defaults (all categories, 7 rounds, 30 s)</button>
+
+        <p id="lobby-error" class="error" role="alert"></p>
+        <button type="button" id="start-game" class="btn primary big host-only">Start game</button>
+        <p class="muted waiting guest-only">Waiting for <b class="host-name"></b> to start the game…</p>
+      </div>
+      <footer class="setup-footer">
+        <button type="button" class="link open-saved">Saved answers</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="link leave-room">Leave room</button>
+      </footer>
+    </section>
+
+    <!-- A round -->
+    <section id="screen-turn" class="screen">
+      <div class="turn-top">
+        <span class="round-label" id="turn-round"></span>
+        <span class="category-chip" id="turn-category"></span>
+        <span class="turn-player" id="turn-player"></span>
+      </div>
+      <div class="timer" aria-hidden="true"><div class="timer-bar" id="timer-bar"></div></div>
+      <div class="turn-main">
+        <div id="countdown" class="countdown" hidden>
+          <p class="muted">Get ready</p>
+          <p class="clock" id="countdown-num">3</p>
+        </div>
+        <div id="turn-live">
+          <p class="clock" id="clock" aria-live="off">30</p>
+          <h2 class="prompt" id="turn-prompt"></h2>
+          <form id="answer-form" class="answer-form" autocomplete="off">
+            <input id="answer-input" type="text" inputmode="text" autocapitalize="off" spellcheck="false" maxlength="60" placeholder="Type an answer, press Enter" aria-label="Your answer">
+            <button type="submit" class="btn primary">Add</button>
+          </form>
+          <p id="answer-feedback" class="answer-feedback" role="status" aria-live="assertive"></p>
+          <p id="turn-total" class="turn-total muted"></p>
+          <ul id="my-answers" class="my-answers" aria-label="Your accepted answers"></ul>
+          <button type="button" id="done-early" class="btn ghost small">I'm done</button>
+          <p id="turn-waiting" class="muted" hidden></p>
+        </div>
+      </div>
+      <div class="times-up" id="times-up" hidden><span>Time!</span></div>
+    </section>
+
+    <!-- Round results -->
+    <section id="screen-reveal" class="screen">
+      <header class="reveal-head">
+        <p class="round-label" id="reveal-round"></p>
+        <p class="category-chip" id="reveal-category"></p>
+        <h2 class="prompt" id="reveal-prompt"></h2>
+      </header>
+      <div class="card challenges-card" id="challenges-card" hidden>
+        <h3>Challenges</h3>
+        <ul id="challenge-list" class="challenge-list"></ul>
+        <p class="muted small-text">An answer counts when more than half of the players here vote yes. Voting closes when the host moves on.</p>
+      </div>
+      <div id="reveal-players" class="reveal-players"></div>
+      <div class="card missed">
+        <h3>Rare ones nobody got</h3>
+        <ul id="missed-list" class="chips"></ul>
+        <p class="muted small-text" id="answer-count"></p>
+      </div>
+      <div class="card standings">
+        <h3>Standings</h3>
+        <ol id="standings" class="standings-list"></ol>
+      </div>
+      <div class="actions">
+        <p id="reveal-error" class="error" role="alert"></p>
+        <button type="button" id="next-round" class="btn primary big host-only">Next round</button>
+        <p class="muted waiting guest-only">Waiting for <b class="host-name"></b> to continue…</p>
+      </div>
+    </section>
+
+    <!-- Final -->
+    <section id="screen-final" class="screen">
+      <header class="brand compact">
+        <h2>Final leaderboard</h2>
+      </header>
+      <ol id="final-board" class="final-board"></ol>
+      <div class="card">
+        <h3>Best finds</h3>
+        <ul id="best-finds" class="best-finds"></ul>
+      </div>
+      <div class="card">
+        <h3>Round by round</h3>
+        <div class="table-wrap"><table id="round-table" class="round-table"></table></div>
+      </div>
+      <div class="actions">
+        <p id="final-error" class="error" role="alert"></p>
+        <button type="button" id="play-again" class="btn primary big host-only">Play again</button>
+        <button type="button" id="change-settings" class="btn ghost host-only">Change settings</button>
+        <p class="muted waiting guest-only">Waiting for <b class="host-name"></b> to start another game…</p>
+        <button type="button" class="btn ghost leave-room">Leave room</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Challenge dialog -->
+  <dialog id="challenge-dialog" class="dialog">
+    <form method="dialog" id="challenge-form">
+      <h3>Challenge</h3>
+      <p>Should <b id="challenge-text"></b> count as a right answer to <i id="challenge-prompt"></i>?</p>
+      <fieldset>
+        <label class="radio"><input type="radio" name="kind" value="alias" id="challenge-kind-alias"> It's another name for
+          <select id="challenge-alias" aria-label="Existing answer"></select>
+        </label>
+        <label class="radio"><input type="radio" name="kind" value="new" id="challenge-kind-new" checked> It's a new answer. How rare?</label>
+        <div class="tier-pick" id="challenge-tiers" role="radiogroup" aria-label="Rarity"></div>
+      </fieldset>
+      <p class="muted small-text">Everyone in the room votes. If it passes, the round is rescored and the answer is saved for future games.</p>
+      <p id="challenge-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="challenge-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="challenge-accept">Put it to a vote</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Saved answers dialog -->
+  <dialog id="saved-dialog" class="dialog">
+    <h3>Answers your group accepted</h3>
+    <ul id="saved-list" class="saved-list"></ul>
+    <p id="saved-error" class="error" role="alert"></p>
+    <div class="dialog-actions">
+      <button type="button" class="btn primary" id="saved-close">Close</button>
+    </div>
+  </dialog>
+
+  <!-- Load order: supabase → config → session → ui. No question data or rules: the server has those. -->
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/online-config.js"></script>
+  <script src="js/online-session.js"></script>
+  <script src="js/ui-online.js"></script>
+</body>
+</html>

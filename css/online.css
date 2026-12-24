@@ -1,0 +1,33 @@
+/* Long Tail online — additions to style.css for the online page only. */
+.net-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 10; margin: 0; padding: 8px 12px; text-align: center; font-weight: 700; background: var(--danger); color: #1b0710; }
+input.text-like, input[type="password"] { font: inherit; color: var(--text); background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 14px; width: 100%; }
+.small-title { font-size: clamp(40px, 9vw, 64px); }
+.home-actions { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.join-form { display: flex; gap: 10px; }
+.join-form input { text-transform: uppercase; letter-spacing: .3em; font-weight: 800; font-size: 22px; text-align: center; }
+.home-or { text-align: center; color: var(--muted); margin: 14px 0 0; font-weight: 700; }
+.lobby-code { text-align: center; }
+.room-code { font-family: var(--display); font-size: clamp(56px, 16vw, 88px); font-weight: 800; letter-spacing: .18em; margin: 0; color: var(--t5); line-height: 1.05; }
+.lobby-players { list-style: none; padding: 0; margin: 0 0 6px; display: grid; gap: 6px; }
+.lobby-players li { display: flex; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-weight: 700; }
+.lobby-players .badge { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; color: var(--accent-ink); background: var(--accent); border-radius: 999px; padding: 1px 8px; }
+.lobby-players .you { color: var(--muted); font-weight: 600; font-size: 14px; }
+.lobby-players .away { margin-left: auto; color: var(--muted); font-size: 13px; font-weight: 600; }
+.waiting { text-align: center; margin: 14px 0 0; }
+body:not(.is-host) .host-only { display: none !important; }
+body.is-host .guest-only { display: none !important; }
+.setting input:disabled, .cat-option:has(input:disabled) { cursor: default; }
+.cat-option:has(input:disabled) { opacity: .85; }
+.countdown { padding: 30px 0; }
+.countdown .clock { font-size: 96px; color: var(--t5); }
+.challenges-card { border-color: var(--t5); }
+.challenge-list { list-style: none; padding: 0; margin: 0 0 8px; }
+.challenge-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid rgba(255,255,255,.07); }
+.challenge-list .what { flex: 1; min-width: 180px; }
+.challenge-list .tally { color: var(--muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.challenge-list .result { font-weight: 800; font-size: 14px; }
+.challenge-list .result.accepted { color: var(--t2); }
+.challenge-list .result.rejected, .challenge-list .result.closed { color: var(--muted); }
+.challenge-list .btn[aria-pressed="true"] { outline: 2px solid var(--text); }
+.entries .challenge[disabled] { opacity: .5; cursor: default; }
+.challenge-list .vote { display: flex; align-items: center; gap: 8px; margin-left: auto; }
