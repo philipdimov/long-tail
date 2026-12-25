@@ -120,6 +120,8 @@
     else key = 'wait';
 
     var fresh = key !== shownKey;
+    // back in the lobby straight from a round: the host ended the game early
+    if (fresh && key === 'lobby') endedNotice(/^(turn|reveal):/.test(shownKey || ''));
     shownKey = key;
     if (key === 'lobby') renderLobby(fresh);
     else if (key.indexOf('turn:') === 0) renderTurn(fresh);
@@ -249,6 +251,13 @@
     settingsEdit.timer = setTimeout(function () {
       act(S.setSettings(st), 'lobby-error');
     }, 350);
+  }
+
+  function endedNotice(on) {
+    var host = state.players.filter(function (p) { return p.isHost; })[0];
+    $('lobby-notice').hidden = !on;
+    $('lobby-notice').textContent = on ? (state.me.isHost ? 'You' : host ? host.name : 'The host') +
+      ' ended the game. You\u2019re all still in room ' + state.room.code + ' \u2014 start again when you\u2019re ready.' : '';
   }
 
   function renderLobby(fresh) {
@@ -458,10 +467,14 @@
 
     renderChallenges();
 
-    var missed = $('missed-list');
-    clear(missed);
-    if (!res.missed.length) missed.appendChild(el('li', { text: 'You found every answer!' }));
-    res.missed.forEach(function (a) { missed.appendChild(el('li', {}, [a.name, tierBadge(a.tier)])); });
+    var common = $('common-answer');
+    clear(common);
+    if (res.common) {
+      common.appendChild(el('li', {}, [res.common.name, tierBadge(res.common.tier)]));
+      if (res.common.tied > 1) common.parentNode.querySelector('.muted').textContent =
+        'The rarity data rates ' + res.common.tied + ' answers as equally common; this is the first of them. Shown whether or not anyone said it.';
+      else common.parentNode.querySelector('.muted').textContent = 'The answer the rarity data rates as most common, shown whether or not anyone said it.';
+    }
     $('answer-count').textContent = 'The group found ' + res.found + ' of ' + res.answerCount + ' accepted answers' +
       (res.complete ? '' : ' (this list may not be complete — challenge anything you think is missing)') +
       '. Source: ' + res.source;
@@ -739,6 +752,14 @@
     });
     $('play-again').addEventListener('click', function () { act(S.begin(), 'final-error'); });
     $('change-settings').addEventListener('click', function () { act(S.toLobby(), 'final-error'); });
+    all('.end-game').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!window.confirm('End this game for everyone? Scores so far are dropped and everyone goes back to the room\u2019s lobby.')) return;
+        all('.end-game').forEach(function (x) { x.disabled = true; });
+        var where = shownKey && shownKey.indexOf('reveal:') === 0 ? 'reveal-error' : 'answer-feedback';
+        act(S.endGame(), where).then(function () { all('.end-game').forEach(function (x) { x.disabled = false; }); });
+      });
+    });
     all('.leave-room').forEach(function (b) {
       b.addEventListener('click', function () {
         if (!window.confirm('Leave room ' + state.room.code + '?')) return;

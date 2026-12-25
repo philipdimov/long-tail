@@ -128,6 +128,7 @@
   OnlineSession.prototype.score = async function () { return this.game('finish'); };
   OnlineSession.prototype.next = async function () { return this.game('next'); };
   OnlineSession.prototype.toLobby = async function () { return this.game('lobby'); };
+  OnlineSession.prototype.endGame = async function () { return this.game('end'); };
   OnlineSession.prototype.acceptChallenge = async function (text, answerName, tier) {
     return this.game('challenge', { text: text, answerName: answerName || null, tier: tier });
   };

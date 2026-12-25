@@ -37,9 +37,14 @@
     </section>
 
     <!-- Name, create or join -->
-    <section id="screen-home" class="screen">
-      <header class="brand compact">
-        <h1 class="small-title">Long Tail</h1>
+    <section id="screen-home" class="screen" aria-labelledby="home-title">
+      <header class="brand">
+        <svg class="logo" viewBox="0 0 120 48" aria-hidden="true">
+          <path d="M4 6 C 14 6, 18 38, 40 40 S 90 43, 116 43" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="8" cy="9" r="4" class="t1"/><circle cx="22" cy="28" r="4" class="t2"/>
+          <circle cx="44" cy="39.5" r="4" class="t3"/><circle cx="74" cy="42" r="4" class="t4"/><circle cx="108" cy="43" r="5" class="t5"/>
+        </svg>
+        <h1 id="home-title">Long Tail</h1>
         <p class="tagline">Play together, each on your own device.</p>
       </header>
       <div class="card setup-card">
@@ -77,6 +82,7 @@
 
     <!-- Lobby -->
     <section id="screen-lobby" class="screen">
+      <p id="lobby-notice" class="notice" role="status" hidden></p>
       <div class="card setup-card lobby-code">
         <p class="round-label">Room code</p>
         <p class="room-code" id="lobby-code"></p>
@@ -150,6 +156,7 @@
           <p id="turn-waiting" class="muted" hidden></p>
         </div>
       </div>
+      <div class="end-game-row host-only"><button type="button" class="link small-text end-game">End game for everyone</button></div>
       <div class="times-up" id="times-up" hidden><span>Time!</span></div>
     </section>
 
@@ -166,9 +173,10 @@
         <p class="muted small-text">An answer counts when more than half of the players here vote yes. Voting closes when the host moves on.</p>
       </div>
       <div id="reveal-players" class="reveal-players"></div>
-      <div class="card missed">
-        <h3>Rare ones nobody got</h3>
-        <ul id="missed-list" class="chips"></ul>
+      <div class="card common-answer">
+        <h3>Most common answer</h3>
+        <p class="muted small-text">The answer the rarity data rates as most common, whether or not anyone said it.</p>
+        <ul id="common-answer" class="chips"></ul>
         <p class="muted small-text" id="answer-count"></p>
       </div>
       <div class="card standings">
@@ -178,6 +186,7 @@
       <div class="actions">
         <p id="reveal-error" class="error" role="alert"></p>
         <button type="button" id="next-round" class="btn primary big host-only">Next round</button>
+        <button type="button" class="btn ghost end-game host-only">End game</button>
         <p class="muted waiting guest-only">Waiting for <b class="host-name"></b> to continue…</p>
       </div>
     </section>
