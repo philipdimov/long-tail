@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Long Tail — admin</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/online.css">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin">
+  <main id="app" class="admin-app">
+    <!-- Loading -->
+    <section id="screen-loading" class="screen active">
+      <div class="handoff"><p class="muted">Connecting…</p></div>
+    </section>
+
+    <!-- Admin password -->
+    <section id="screen-gate" class="screen" aria-labelledby="gate-title">
+      <header class="brand compact">
+        <h1 id="gate-title" class="small-title">Long Tail admin</h1>
+        <p class="tagline">Flagged questions. Not the game password: this one is only for you.</p>
+      </header>
+      <form id="gate-form" class="card setup-card" autocomplete="off">
+        <h2>Admin password</h2>
+        <input id="gate-password" type="password" class="text-like" aria-label="Admin password" autocomplete="current-password" required>
+        <p id="gate-error" class="error" role="alert"></p>
+        <button type="submit" class="btn primary big" id="gate-go">Unlock</button>
+        <p class="muted small-text"><a href="./">Back to the game</a></p>
+      </form>
+    </section>
+
+    <!-- Flags -->
+    <section id="screen-admin" class="screen">
+      <header class="admin-head">
+        <h1 class="small-title">Flagged questions</h1>
+        <div class="admin-head-actions">
+          <button type="button" id="refresh" class="btn ghost small">Refresh</button>
+          <button type="button" id="lock" class="btn ghost small">Lock</button>
+        </div>
+      </header>
+      <nav class="tabs" role="tablist" aria-label="Show">
+        <button type="button" role="tab" class="tab" data-view="open" aria-selected="true">Open flags <span class="count" id="count-open"></span></button>
+        <button type="button" role="tab" class="tab" data-view="dismissed" aria-selected="false">Dismissed</button>
+        <button type="button" role="tab" class="tab" data-view="hidden" aria-selected="false">Hidden questions <span class="count" id="count-hidden"></span></button>
+      </nav>
+      <div class="toolbar">
+        <label class="radio"><input type="checkbox" id="select-all"> Select all shown</label>
+        <button type="button" id="copy-summary" class="btn primary small" disabled>Copy summary for Claude Code</button>
+        <button type="button" id="dismiss-selected" class="btn ghost small" disabled>Dismiss selected</button>
+      </div>
+      <p id="admin-status" class="admin-status" role="status"></p>
+      <p id="admin-error" class="error" role="alert"></p>
+      <div id="question-list" class="question-list"></div>
+    </section>
+  </main>
+
+  <!-- Shown if copying to the clipboard isn't allowed -->
+  <dialog id="copy-dialog" class="dialog">
+    <h3>Summary</h3>
+    <p class="muted small-text">Copy this and paste it into Claude Code.</p>
+    <textarea id="copy-text" rows="14" readonly></textarea>
+    <div class="dialog-actions"><button type="button" class="btn primary" id="copy-close">Close</button></div>
+  </dialog>
+
+  <!-- No question data here: the admin page loads it from the server after the admin password. -->
+  <script src="js/vendor/supabase.js"></script>
+  <script src="js/online-config.js"></script>
+  <script src="js/online-session.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

@@ -289,7 +289,7 @@
     var r = state.round;
     var iAmDone = r.doneIds.indexOf(state.me.id) !== -1;
     if (fresh) {
-      turn = { key: shownKey, mine: r.mine || [], over: false, pending: 0 };
+      turn = { key: shownKey, mine: r.mine || [], typed: [], over: false, pending: 0 };
       $('turn-round').textContent = roundLabel();
       setCategory('turn-category', r);
       $('turn-player').textContent = state.me.name;
@@ -372,6 +372,7 @@
     var text = raw.trim();
     if (!text) return Promise.resolve();
     var key = turn.key;
+    if (turn.typed.indexOf(text) === -1) turn.typed.push(text);
     turn.pending++;
     return S.submit(text).then(function (res) {
       if (!turn || turn.key !== key) return;
@@ -598,6 +599,58 @@
     }).then(function () { $('challenge-accept').disabled = false; });
   }
 
+  // ---------- flagging a question ----------
+  var flagKey = null;
+  function openFlag() {
+    if (!state || !state.round) return;
+    flagKey = { gameNo: state.room.gameNo, idx: state.round.idx };
+    $('flag-prompt').textContent = state.round.text;
+    $('flag-error').textContent = '';
+    $('flag-typed').value = '';
+    $('flag-note').value = '';
+    all('input[name="flag-reason"]').forEach(function (r) { r.checked = false; });
+    // suggestions: only this player's own answers
+    var own = [];
+    if (state.round.results) {
+      var me = state.round.results.players.filter(function (p) { return p.playerId === state.me.id; })[0];
+      if (me) me.entries.forEach(function (e) { if (e.text) own.push(e.text); });
+    } else if (turn && turn.key === shownKey) {
+      own = turn.typed.slice();
+      turn.mine.forEach(function (a) { if (own.indexOf(a.name) === -1) own.push(a.name); });
+    }
+    var dl = $('flag-typed-list');
+    clear(dl);
+    own.forEach(function (t) { dl.appendChild(el('option', { value: t })); });
+    flagReasonChanged();
+    $('flag-dialog').showModal();
+  }
+  function flagReason() {
+    var r = all('input[name="flag-reason"]').filter(function (x) { return x.checked; })[0];
+    return r ? r.value : '';
+  }
+  function flagReasonChanged() {
+    var r = flagReason();
+    $('flag-typed-field').hidden = r !== 'wrong_accepted' && r !== 'missing';
+    $('flag-typed-label').textContent = r === 'missing' ? 'Which answer should count? (optional)' : 'Which answer was wrongly accepted? (optional)';
+    $('flag-note-label').textContent = r === 'other' ? 'What\u2019s wrong?' : 'Note (optional)';
+  }
+  function submitFlag(ev) {
+    ev.preventDefault();
+    var reason = flagReason();
+    if (!reason) { $('flag-error').textContent = 'Pick a reason.'; return; }
+    $('flag-send').disabled = true;
+    var typed = $('flag-typed-field').hidden ? '' : $('flag-typed').value;
+    S.flag(flagKey, reason, typed, $('flag-note').value).then(function () {
+      $('flag-dialog').close();
+      all('.flag-question').forEach(function (b) {
+        b.textContent = '\u2713 Flagged \u2014 thanks';
+        setTimeout(function () { b.textContent = '\u2691 Flag this question'; }, 4000);
+      });
+    }, function (e) {
+      $('flag-error').textContent = errText(e);
+    }).then(function () { $('flag-send').disabled = false; });
+  }
+
   // ---------- final ----------
   function renderFinal() {
     var ol = $('final-board');
@@ -768,6 +821,10 @@
     });
 
     $('challenge-form').addEventListener('submit', submitChallenge);
+    all('.flag-question').forEach(function (b) { b.addEventListener('click', openFlag); });
+    all('input[name="flag-reason"]').forEach(function (r) { r.addEventListener('change', flagReasonChanged); });
+    $('flag-form').addEventListener('submit', submitFlag);
+    $('flag-cancel').addEventListener('click', function () { $('flag-dialog').close(); });
     $('challenge-cancel').addEventListener('click', function () { $('challenge-dialog').close(); });
     $('challenge-kind-alias').addEventListener('change', renderTierPick);
     $('challenge-kind-new').addEventListener('change', renderTierPick);

@@ -156,6 +156,7 @@
           <p id="turn-waiting" class="muted" hidden></p>
         </div>
       </div>
+      <div class="flag-row"><button type="button" class="link small-text flag-question">⚑ Flag this question</button></div>
       <div class="end-game-row host-only"><button type="button" class="link small-text end-game">End game for everyone</button></div>
       <div class="times-up" id="times-up" hidden><span>Time!</span></div>
     </section>
@@ -166,6 +167,7 @@
         <p class="round-label" id="reveal-round"></p>
         <p class="category-chip" id="reveal-category"></p>
         <h2 class="prompt" id="reveal-prompt"></h2>
+        <button type="button" class="link small-text flag-question">⚑ Flag this question</button>
       </header>
       <div class="card challenges-card" id="challenges-card" hidden>
         <h3>Challenges</h3>
@@ -232,6 +234,37 @@
       <div class="dialog-actions">
         <button type="button" class="btn ghost" id="challenge-cancel">Cancel</button>
         <button type="submit" class="btn primary" id="challenge-accept">Put it to a vote</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Flag dialog -->
+  <dialog id="flag-dialog" class="dialog">
+    <form method="dialog" id="flag-form">
+      <h3>Flag this question</h3>
+      <p class="muted small-text" id="flag-prompt"></p>
+      <fieldset id="flag-reasons">
+        <legend class="small-text">What's wrong?</legend>
+        <label class="radio"><input type="radio" name="flag-reason" value="wrong_accepted"> A wrong answer was accepted</label>
+        <label class="radio"><input type="radio" name="flag-reason" value="missing"> A correct answer is missing</label>
+        <label class="radio"><input type="radio" name="flag-reason" value="unclear"> The question is unclear</label>
+        <label class="radio"><input type="radio" name="flag-reason" value="dull"> Too narrow or dull</label>
+        <label class="radio"><input type="radio" name="flag-reason" value="other"> Something else</label>
+      </fieldset>
+      <label class="field" id="flag-typed-field" hidden>
+        <span class="small-text" id="flag-typed-label">Which answer?</span>
+        <input id="flag-typed" type="text" maxlength="60" list="flag-typed-list" autocapitalize="off" spellcheck="false" placeholder="The answer, as you typed it">
+        <datalist id="flag-typed-list"></datalist>
+      </label>
+      <label class="field">
+        <span class="small-text" id="flag-note-label">Note (optional)</span>
+        <textarea id="flag-note" maxlength="500" rows="3" placeholder="Anything that helps fix it"></textarea>
+      </label>
+      <p class="muted small-text">Only the game's admin sees flags. The round carries on while this is open.</p>
+      <p id="flag-error" class="error" role="alert"></p>
+      <div class="dialog-actions">
+        <button type="button" class="btn ghost" id="flag-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="flag-send">Send flag</button>
       </div>
     </form>
   </dialog>
