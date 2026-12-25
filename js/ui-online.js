@@ -472,9 +472,6 @@
     clear(common);
     if (res.common) {
       common.appendChild(el('li', {}, [res.common.name, tierBadge(res.common.tier)]));
-      if (res.common.tied > 1) common.parentNode.querySelector('.muted').textContent =
-        'The rarity data rates ' + res.common.tied + ' answers as equally common; this is the first of them. Shown whether or not anyone said it.';
-      else common.parentNode.querySelector('.muted').textContent = 'The answer the rarity data rates as most common, shown whether or not anyone said it.';
     }
     $('answer-count').textContent = 'The group found ' + res.found + ' of ' + res.answerCount + ' accepted answers' +
       (res.complete ? '' : ' (this list may not be complete — challenge anything you think is missing)') +
