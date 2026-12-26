@@ -126,7 +126,7 @@
     if (key === 'lobby') renderLobby(fresh);
     else if (key.indexOf('turn:') === 0) renderTurn(fresh);
     else if (key.indexOf('reveal:') === 0) renderReveal(fresh);
-    else if (key.indexOf('final:') === 0) renderFinal();
+    else if (key.indexOf('final:') === 0) { renderFinal(); if (fresh) Sound.play('final'); }
     if (key.indexOf('turn:') !== 0) stopTurnTimers();
   }
 
@@ -326,7 +326,12 @@
     if (before > 0) {
       $('countdown-num').textContent = Math.ceil(before / 1000);
       $('timer-bar').style.transform = 'scaleX(1)';
+      turn.sawCountdown = true;
       return;
+    }
+    if (!turn.started) { // the round has just begun (not when rejoining one already under way)
+      turn.started = true;
+      if (turn.sawCountdown || now - r.startsAt < 1500) Sound.play('start');
     }
     if (!$('answer-input').disabled && document.activeElement !== $('answer-input') && !turn.focused) {
       turn.focused = true;
@@ -339,6 +344,10 @@
     $('clock').classList.toggle('low', secs <= 5);
     $('timer-bar').style.transform = 'scaleX(' + (left / total) + ')';
     $('timer-bar').classList.toggle('low', secs <= 5);
+    if (secs >= 1 && secs <= 5 && secs !== turn.lastTick && !turn.over && r.doneIds.indexOf(state.me.id) === -1) {
+      turn.lastTick = secs;
+      Sound.play('tick', secs);
+    }
     if (left <= 0 && !turn.over) timeUp();
   }
 
@@ -351,6 +360,7 @@
     input.blur();
     $('times-up').hidden = false;
     setTimeout(function () { $('times-up').hidden = true; }, 1100);
+    if (state.round.doneIds.indexOf(state.me.id) === -1) Sound.play('timeup');
     askForResults();
     renderTurn(false);
   }
@@ -378,9 +388,9 @@
       if (!turn || turn.key !== key) return;
       if (res.mine) { turn.mine = res.mine; renderMine(); }
       if (res.counts && state && state.round) showCounts({ g: state.room.gameNo, i: state.round.idx, c: res.counts });
-      if (res.status === 'valid') flash('', '');
-      else if (res.status === 'repeat') flash('Already got ' + res.name, 'repeat');
-      else if (res.status === 'invalid') flash('“' + text + '” — invalid', 'invalid');
+      if (res.status === 'valid') { flash('', ''); Sound.play('correct', res.tier); }
+      else if (res.status === 'repeat') { flash('Already got ' + res.name, 'repeat'); Sound.play('repeat'); }
+      else if (res.status === 'invalid') { flash('“' + text + '” — invalid', 'invalid'); Sound.play('wrong'); }
     }, function (e) {
       if (!turn || turn.key !== key) return;
       if (e.code === 'time_up') { flash('Too late — time was up', 'invalid'); refresh(); }
@@ -833,6 +843,22 @@
     window.addEventListener('online', function () { refresh(); });
   }
 
+  // ---------- sound ----------
+  var Sound = window.LongTail.Sound;
+  function wireSound() {
+    Sound.init();
+    function show(p) {
+      $('toggle-sfx').setAttribute('aria-pressed', String(p.sfx));
+      $('toggle-sfx').title = 'Sound effects: ' + (p.sfx ? 'on' : 'off');
+      $('toggle-music').setAttribute('aria-pressed', String(p.music));
+      $('toggle-music').title = 'Music: ' + (p.music ? 'on' : 'off');
+    }
+    Sound.onChange(show);
+    show(Sound.prefs());
+    $('toggle-sfx').addEventListener('click', function () { Sound.set('sfx', !Sound.prefs().sfx); });
+    $('toggle-music').addEventListener('click', function () { Sound.set('music', !Sound.prefs().music); });
+  }
+
   async function init() {
     try {
       S = new LT.OnlineSession(window.LONGTAIL_ONLINE);
@@ -847,6 +873,7 @@
     };
     S.onConnection = function (ok) { $('net-banner').hidden = ok; };
     wire();
+    wireSound();
     startHeartbeat();
     try {
       var passed = await S.start();

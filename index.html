@@ -8,6 +8,12 @@
   <link rel="stylesheet" href="css/online.css">
 </head>
 <body>
+  <!-- Sound: effects and music, each on or off, remembered on this device -->
+  <div class="sound-controls" role="group" aria-label="Sound">
+    <button type="button" id="toggle-sfx" class="sound-toggle" aria-pressed="true" title="Sound effects"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="off" d="M16.5 9.5l5 5m0-5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sr-only">Sound effects</span></button>
+    <button type="button" id="toggle-music" class="sound-toggle" aria-pressed="false" title="Music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6l11-2v11.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="6.5" cy="17.5" r="2.6" fill="currentColor"/><circle cx="17.5" cy="15.5" r="2.6" fill="currentColor"/><path class="off" d="M3 3l18 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="sr-only">Music</span></button>
+  </div>
+
   <main id="app">
     <p id="net-banner" class="net-banner" role="status" hidden>Reconnecting…</p>
 
@@ -279,10 +285,11 @@
     </div>
   </dialog>
 
-  <!-- Load order: supabase → config → session → ui. No question data or rules: the server has those. -->
+  <!-- Load order: supabase → config → session → sound → ui. No question data or rules: the server has those. -->
   <script src="js/vendor/supabase.js"></script>
   <script src="js/online-config.js"></script>
   <script src="js/online-session.js"></script>
+  <script src="js/sound-online.js"></script>
   <script src="js/ui-online.js"></script>
 </body>
 </html>
